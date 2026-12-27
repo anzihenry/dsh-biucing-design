@@ -3715,7 +3715,7 @@ function createDesignEngine() {
       '.dsx-project-select{width:100%;height:26px;}',
       '.dsx-project-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
       '.dsx-ai-status{font-size:10.5px;color:var(--dsw-alias-label-secondary);margin:-2px 0 2px;}',
-      '.dsx-ai-error{font-size:11px;color:var(--dsw-alias-label-danger,#f87171);line-height:1.45;}',
+      '.dsx-ai-error{font-size:11px;color:var(--dsw-alias-label-error,#f87171);line-height:1.45;}',
       '.dsx-ai-refine{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--dsw-alias-border-l1);padding-top:8px;margin-top:2px;}',
       '.dsx-btn-block{width:100%;justify-content:center;}',
       '.dsx-primary:disabled{opacity:.65;cursor:progress;}',

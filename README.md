@@ -24,6 +24,8 @@ cd dsh-biucing-design
 `plugin/dsh-biucing-design` 是一个 DSH bundle（包名 `dsh-biucing-design`，与仓库同名；侧边栏入口仍显示 Design Studio）：在左侧栏加入「设计工作室」入口，
 中间工作区打开一个类似 Claude Design 的设计画布。
 
+兼容性：需要 DeepSeek Harness `0.4.0-rc.1` 及同系列 `0.4.x`（插件清单通过 `engines.dsh: ^0.4.0-rc.1` 声明）。
+
 - 一句话需求 → 自包含 HTML 设计稿（落地页 / 仪表盘 / 移动 App / 定价页 / 海报 / 单页文档 / 表单），中英文需求自动匹配模板与风格；
 - 画布支持桌面 / 平板 / 手机预览、缩放、明暗切换；
 - 右侧设计系统面板实时改品牌色、字体、字号节奏、留白密度与圆角，并给出对比度检查；

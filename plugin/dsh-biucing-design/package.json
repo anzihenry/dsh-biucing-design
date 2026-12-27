@@ -1,6 +1,6 @@
 {
   "name": "dsh-biucing-design",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "type": "module",
   "description": "Design Studio: a left-sidebar design canvas for DeepSeek Harness plus headless-Chrome screenshot/audit tools for visual verification.",
@@ -34,12 +34,9 @@
       "inject": []
     }
   },
-  "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.0",
-    "@deepseek-ai/dsh-tools": ">=0.2.0 <0.3.0"
-  },
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "dsh": "^0.4.0-rc.1"
   },
   "author": "anzihenry"
 }

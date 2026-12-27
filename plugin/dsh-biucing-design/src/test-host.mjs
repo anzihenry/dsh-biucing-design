@@ -100,15 +100,50 @@ await check('the verify tool explains a missing Web GUI surface', async () => {
   await assert.rejects(() => tool.execute({}, fakeExec), /Web GUI/)
 })
 
-await check('an authenticated GUI URL is minted from the host services', () => {
+await check('an authenticated GUI URL is collected from webserver entry-url providers', () => {
+  const seen = []
+  const webServer = { marker: 'web-server' }
   const ctx = {
     get(name) {
       if (name === 'webApp') return { getAdvertisedUrl: () => 'http://127.0.0.1:63971/' }
-      if (name === 'connection') return { authenticatedUrl: (base) => base + '?token=abc' }
+      if (name === 'webServer') return webServer
       return undefined
+    },
+    emit(thisArg, event, baseUrl, entries) {
+      seen.push({ thisArg, event, baseUrl })
+      if (thisArg !== webServer || event !== 'webserver/entry-url') return
+      entries.push({ label: 'other', url: 'http://127.0.0.1:63971/?login=qr', open: false })
+      entries.push({ label: 'dsh web', url: baseUrl + '?token=abc', open: true })
     },
   }
   assert.equal(authenticatedGuiUrl(ctx), 'http://127.0.0.1:63971/?token=abc')
+  assert.equal(seen.length, 1)
+  assert.equal(seen[0].thisArg, webServer)
+  assert.equal(seen[0].event, 'webserver/entry-url')
+  assert.equal(seen[0].baseUrl, 'http://127.0.0.1:63971/')
+})
+
+await check('an authenticated GUI URL falls back to the legacy connection service', () => {
+  const ctx = {
+    get(name) {
+      if (name === 'webApp') return { getAdvertisedUrl: () => 'http://127.0.0.1:63971/' }
+      if (name === 'connection') return { authenticatedUrl: (base) => base + '?token=legacy' }
+      return undefined
+    },
+  }
+  assert.equal(authenticatedGuiUrl(ctx), 'http://127.0.0.1:63971/?token=legacy')
+})
+
+await check('an authenticated GUI URL reports a missing login provider', () => {
+  const ctx = {
+    get(name) {
+      if (name === 'webApp') return { getAdvertisedUrl: () => 'http://127.0.0.1:63971/' }
+      if (name === 'webServer') return { marker: 'web-server' }
+      return undefined
+    },
+    emit() {},
+  }
+  assert.throws(() => authenticatedGuiUrl(ctx), /did not provide an authenticated Web GUI URL/)
 })
 
 await check('the screenshot tool requires exactly one HTML source', async () => {

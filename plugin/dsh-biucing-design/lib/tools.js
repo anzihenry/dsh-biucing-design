@@ -4,8 +4,10 @@
  *
  * Both tools use a separate, throwaway headless Chrome profile:
  *   - the user's own browser profile and cookies are never touched;
- *   - the DSH Web GUI is opened through `connection.authenticatedUrl()` so the
- *     temporary browser is authorized without the user pasting a token;
+ *   - the DSH Web GUI is opened through an authenticated entry URL collected
+ *     from `webserver/entry-url` providers (DSH 0.4 replaced the old
+ *     `connection.authenticatedUrl()`), so the temporary browser is authorized
+ *     without the user pasting a token;
  *   - screenshots default to the panel/document (not the surrounding shell),
  *     land in the workspace, and their paths are returned so the agent can
  *     inspect them with the existing `read_image` tool.
@@ -116,17 +118,48 @@ export function panelUrl(baseUrl) {
   return url.toString()
 }
 
-/** Authenticated DSH Web GUI URL; throws a readable error when the host surface is absent. */
+/**
+ * Authenticated DSH Web GUI URL; throws a readable error when the host surface is absent.
+ *
+ * DSH 0.4 removed `Connection.authenticatedUrl`. Login providers now contribute
+ * complete, credential-carrying entry URLs through the synchronous
+ * `webserver/entry-url` event (the Token provider appends the process launch
+ * token, which the first page load exchanges for a browser Cookie). Prefer that
+ * protocol, keep the old Connection call as a fallback for older hosts, and fail
+ * with an actionable message when neither is available.
+ */
 export function authenticatedGuiUrl(ctx) {
   const webApp = ctx.get('webApp')
-  const connection = ctx.get('connection')
   if (!webApp || typeof webApp.getAdvertisedUrl !== 'function') {
     throw new Error('The DSH Web GUI is not available in this host, so the panel cannot be opened for verification.')
   }
-  if (!connection || typeof connection.authenticatedUrl !== 'function') {
-    throw new Error('The host cannot mint an authenticated Web GUI URL, so the panel cannot be opened for verification.')
+  const baseUrl = String(webApp.getAdvertisedUrl())
+  const webServer = ctx.get('webServer')
+  if (webServer && typeof ctx.emit === 'function') {
+    const entries = []
+    try {
+      ctx.emit(webServer, 'webserver/entry-url', baseUrl, entries)
+    } catch (error) {
+      /* older hosts may not implement entry URLs; try the legacy service below */
+    }
+    const root = new URL(baseUrl)
+    const entry = entries.find((candidate) => {
+      if (!candidate || typeof candidate.url !== 'string') return false
+      try {
+        const url = new URL(candidate.url)
+        return url.origin === root.origin && url.pathname === root.pathname
+          && url.searchParams.getAll('token').length === 1 && Boolean(url.searchParams.get('token'))
+      } catch (error) {
+        return false
+      }
+    })
+    if (entry) return entry.url
   }
-  return connection.authenticatedUrl(webApp.getAdvertisedUrl())
+  const connection = ctx.get('connection')
+  if (!connection || typeof connection.authenticatedUrl !== 'function') {
+    throw new Error('The host did not provide an authenticated Web GUI URL (no login provider contributed an entry URL), so the panel cannot be opened for verification.')
+  }
+  return connection.authenticatedUrl(baseUrl)
 }
 
 function errorCollector() {

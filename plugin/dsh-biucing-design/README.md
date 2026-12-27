@@ -3,6 +3,9 @@
 DeepSeek Harness 插件：在左侧栏增加一个「设计工作室」入口，中间工作区打开设计画布，
 并内置一套**浏览器核验工具**，让 Agent 能真正截图、审计自己做的界面。
 
+> 兼容性：需要 DeepSeek Harness `0.4.0-rc.1` 及同系列 `0.4.x`（`package.json` 的
+> `engines.dsh` 声明为 `^0.4.0-rc.1`）。旧版 0.2.x 已不再受支持。
+
 ## 功能
 
 ### 设计画布
@@ -39,7 +42,7 @@ Host 半边注册两个 tool，使用**独立的临时 headless Chrome**（不�
 
 | 工具 | 用途 |
 |---|---|
-| `design_verify_ui` | 用 `connection.authenticatedUrl()` 取得带鉴权的 Web GUI 地址，打开 `?panel=design-studio`，等待面板渲染后截图并审计，返回 `issues[]` 与 PASS/FAIL。支持 `device`、`theme`（current/dark/light）、`full_page`、`include_shell`，以及 `steps` 交互脚本（click/type/wait/screenshot），可验证“生成设计、打开弹窗、应用 tokens”等真实交互。 |
+| `design_verify_ui` | 通过 `webserver/entry-url` 事件向登录提供方收集带凭证的 Web GUI 入口地址（DSH 0.4 移除了旧的 `connection.authenticatedUrl()`；Token 提供方会带上一次性启动 token，首次打开即换取浏览器 Cookie），打开 `?panel=design-studio`，等待面板渲染后截图并审计，返回 `issues[]` 与 PASS/FAIL。支持 `device`、`theme`（current/dark/light）、`full_page`、`include_shell`，以及 `steps` 交互脚本（click/type/wait/screenshot），可验证“生成设计、打开弹窗、应用 tokens”等真实交互。 |
 | `design_screenshot_html` | 把自包含 HTML（内联字符串或本地 `.html` 文件）在 headless Chrome 中渲染并截图，用来直接查看生成的设计稿。 |
 | `design_projects` | Agent ↔ 面板的项目桥：`write` 把项目（名称/需求/模板/风格/tokens/HTML/批注）发布到共享 profile 库；面板「已发布设计」自动列出并一键打开，无需文件选择器。`list` / `read` 查看已发布项目；`scope: "workspace"` 可改写到工作区目录。Host 同时注册**只读**路由 `/design-studio/projects` 供面板读取（loopback、no-store、同源/Sec-Fetch-Site 校验、2MB 上限、无 CORS）。 |
 
